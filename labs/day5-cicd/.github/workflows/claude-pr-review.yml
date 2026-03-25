@@ -1,0 +1,35 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this PR's code changes. Focus on:
+
+            1. **Bug Risk**: Logic errors, boundary conditions, null pointer risks
+            2. **Security**: Injection, XSS, hardcoded secrets, unsafe dependencies
+            3. **Performance**: N+1 queries, unnecessary loops, memory leaks
+            4. **Code Quality**: Naming consistency, function length, error handling
+
+            Format your findings as:
+            - 🔴 Must fix (blocks merge)
+            - 🟡 Should fix (improves quality)
+            - 🟢 Nice to have (optional optimization)
+
+            End with a one-line summary: Can this PR be merged?

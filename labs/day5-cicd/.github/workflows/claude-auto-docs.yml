@@ -1,0 +1,42 @@
+name: Claude Auto-Update Docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/routes/**', 'src/api/**']
+
+permissions:
+  contents: write
+
+jobs:
+  update-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Generate API docs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "Scan all route files in src/routes/ or src/api/.
+            Generate API reference documentation to docs/api-reference.md.
+            Include: HTTP method, path, request params, response format, auth requirements.
+            Use markdown table format." \
+            --dangerously-skip-permissions \
+            --output-format text
+
+      - name: Commit updated docs
+        run: |
+          git config user.name "Claude Code Bot"
+          git config user.email "claude-bot@users.noreply.github.com"
+          git add docs/
+          git diff --staged --quiet || git commit -m "docs: auto-update API reference"
+          git push

@@ -1,0 +1,29 @@
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Analyze this new issue and provide:
+
+            1. **Category**: bug / feature / question / docs / chore
+            2. **Priority**: P0 (critical) / P1 (high) / P2 (medium) / P3 (low)
+            3. **Affected files**: List likely related source files
+            4. **Suggested assignee**: Which team should handle this (frontend/backend/infra/docs)
+            5. **Initial analysis**: If it's a bug, suggest possible root causes
+
+            Format as a clear markdown comment.
